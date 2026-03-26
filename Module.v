@@ -2,7 +2,7 @@ module sram_controller (
     input clk,
     input rst,
 
-    // User Interface
+   
     input        read_en,
     input        write_en,
     input [15:0] addr_in,
@@ -10,7 +10,7 @@ module sram_controller (
     output reg [31:0] data_out,
     output reg   ready,
 
-    // SRAM Interface
+   
     output reg [15:0] sram_addr,
     inout      [31:0] sram_data,
     output reg        sram_we_n,
@@ -18,7 +18,7 @@ module sram_controller (
     output reg        sram_ce_n
 );
 
-    // FSM states
+    
     parameter IDLE  = 2'b00;
     parameter READ  = 2'b01;
     parameter WRITE = 2'b10;
@@ -27,13 +27,12 @@ module sram_controller (
     reg [1:0] state, next_state;
 
     reg [31:0] data_reg;
-    reg data_dir;  // 1 = write, 0 = read
+    reg data_dir;  
 
-    // Bidirectional control
     assign sram_data = (data_dir) ? data_reg : 32'bz;
     wire [31:0] sram_data_in = sram_data;
 
-    // FSM Sequential
+   
     always @(posedge clk or posedge rst) begin
         if (rst)
             state <= IDLE;
@@ -41,7 +40,7 @@ module sram_controller (
             state <= next_state;
     end
 
-    // FSM Combinational
+   
     always @(*) begin
         case (state)
             IDLE: begin
@@ -61,7 +60,7 @@ module sram_controller (
         endcase
     end
 
-    // Output Logic
+    // Output
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             sram_ce_n <= 1;
@@ -75,22 +74,22 @@ module sram_controller (
             case (state)
                 IDLE: begin
                     ready <= 0;
-                    sram_ce_n <= 0; // enable chip
+                    sram_ce_n <= 0; 
                 end
 
                 READ: begin
                     sram_addr <= addr_in;
-                    sram_we_n <= 1; // disable write
-                    sram_oe_n <= 0; // enable output
-                    data_dir  <= 0; // read mode
+                    sram_we_n <= 1; 
+                    sram_oe_n <= 0;
+                    data_dir  <= 0; 
                 end
 
                 WRITE: begin
                     sram_addr <= addr_in;
                     data_reg  <= data_in;
-                    sram_we_n <= 0; // enable write
-                    sram_oe_n <= 1; // disable output
-                    data_dir  <= 1; // write mode
+                    sram_we_n <= 0; 
+                    sram_oe_n <= 1; 
+                    data_dir  <= 1; 
                 end
 
                 DONE: begin
